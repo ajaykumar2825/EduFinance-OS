@@ -46,7 +46,7 @@
     document.getElementById('parent-form').addEventListener('submit', async (e)=>{
       e.preventDefault();
       const email = document.getElementById('child-email').value;
-      const res = await fetch(`http://localhost:8000/api/parent-view/${email}`);
+      const res = await fetch(`https://edufinance-os.onrender.com/api/parent-view/${email}`);
       const data = await res.json();
       const dest = 'US'; // assume child's country
       document.getElementById('child-name').textContent = `Plan for ${data.child}`;

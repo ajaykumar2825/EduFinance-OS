@@ -54,7 +54,7 @@
         savings: 20000
       };
       const compareWith = document.getElementById('compare-with').value;
-      const res = await fetch('http://localhost:8000/api/compare-degrees',{
+      const res = await fetch('https://edufinance-os.onrender.com/api/compare-degrees',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ profile, compare_with: compareWith })

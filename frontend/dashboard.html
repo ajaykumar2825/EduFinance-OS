@@ -512,7 +512,7 @@
     document.getElementById('exchange-target').textContent = CURRENCY_CODES[dest] || dest;
 
     // Exchange rates
-    const exData = await safeFetch(`http://localhost:8000/api/exchange-rates?base=USD&target=${dest}`);
+    const exData = await safeFetch(`https://edufinance-os.onrender.com/api/exchange-rates?base=USD&target=${dest}`);
     if (exData) {
       document.getElementById('current-rate').textContent = exData.current_rate;
       document.getElementById('rate-direction').textContent = `${exData.direction} (${exData.change_percent}%)`;
@@ -526,7 +526,7 @@
     }
 
     // Volatility
-    const volData = await safeFetch(`http://localhost:8000/api/volatility?base=USD&target=${dest}`);
+    const volData = await safeFetch(`https://edufinance-os.onrender.com/api/volatility?base=USD&target=${dest}`);
     if (volData) {
       const angle = volData.volatility_index * 180 - 90;
       document.getElementById('volatility-needle').style.transform = `rotate(${angle}deg)`;
@@ -535,14 +535,14 @@
 
     // Payment timing
     const tuition = document.getElementById('tuition').value;
-    const timData = await safeFetch(`http://localhost:8000/api/payment-timing?base=USD&target=${dest}&amount_usd=${tuition}`);
+    const timData = await safeFetch(`https://edufinance-os.onrender.com/api/payment-timing?base=USD&target=${dest}&amount_usd=${tuition}`);
     if (timData?.advice) {
       document.getElementById('payment-timing-box').classList.remove('hidden');
       document.getElementById('timing-advice').innerHTML = `<i class="fa-solid fa-lightbulb mr-2"></i>${timData.advice}`;
     }
 
     // Inflation projection
-    const infData = await safeFetch(`http://localhost:8000/api/inflation-forex?country=${dest}`);
+    const infData = await safeFetch(`https://edufinance-os.onrender.com/api/inflation-forex?country=${dest}`);
     if (infData) {
       document.getElementById('inflation-projection').innerHTML = `
         <div>Tuition Inflation: <strong>${(infData.projected_tuition_inflation_annual * 100).toFixed(1)}% / year</strong></div>
@@ -552,12 +552,12 @@
     }
 
     // Visa costs
-    const visaData = await safeFetch(`http://localhost:8000/api/visa-costs?country=${dest}`);
+    const visaData = await safeFetch(`https://edufinance-os.onrender.com/api/visa-costs?country=${dest}`);
     const visaDiv = document.getElementById('visa-costs');
     visaDiv.innerHTML = visaData ? Object.entries(visaData).map(([key, val]) => `<div><span class="text-gray-300 capitalize">${key.replace(/_/g,' ')}:</span> <strong>${formatCurrency(val, dest)}</strong></div>`).join('') : '';
 
     // Hidden costs
-    const hidData = await safeFetch(`http://localhost:8000/api/hidden-costs?country=${dest}`);
+    const hidData = await safeFetch(`https://edufinance-os.onrender.com/api/hidden-costs?country=${dest}`);
     const hidDiv = document.getElementById('hidden-costs');
     hidDiv.innerHTML = hidData ? `<h4 class="text-gray-300 font-semibold mt-2">Hidden Costs:</h4>` + Object.entries(hidData).map(([key, val]) => `<div><span class="text-gray-300 capitalize">${key.replace(/_/g,' ')}:</span> <strong>${formatCurrency(val, dest)}</strong></div>`).join('') : '';
 
@@ -565,12 +565,12 @@
     const totalCostEl = document.getElementById('total-cost');
     const totalCostText = totalCostEl ? totalCostEl.textContent.replace(/[^0-9.]/g, '') : '0';
     const totalCost = parseFloat(totalCostText) || 0;
-    const emData = await safeFetch(`http://localhost:8000/api/emergency-reserve?country=${dest}&total_cost_usd=${totalCost}`);
+    const emData = await safeFetch(`https://edufinance-os.onrender.com/api/emergency-reserve?country=${dest}&total_cost_usd=${totalCost}`);
     document.getElementById('emergency-reserve').innerHTML = emData ? `🆘 Recommended Emergency Reserve: <strong>${formatCurrency(emData.recommended_reserve_usd, dest)}</strong> (${emData.purpose})` : '';
 
     // Job market
     const spec = document.getElementById('specialization').value;
-    const jobData = await safeFetch(`http://localhost:8000/api/job-market/${encodeURIComponent(spec)}/${dest}`);
+    const jobData = await safeFetch(`https://edufinance-os.onrender.com/api/job-market/${encodeURIComponent(spec)}/${dest}`);
     if (jobData) {
       document.getElementById('job-market-data').innerHTML = `
         <div><span class="text-gray-300">Open Positions:</span> <strong>${jobData.open_positions.toLocaleString()}</strong></div>
@@ -579,7 +579,7 @@
     }
 
     // Government schemes
-    const govData = await safeFetch(`http://localhost:8000/api/government-schemes/${dest}`);
+    const govData = await safeFetch(`https://edufinance-os.onrender.com/api/government-schemes/${dest}`);
     const govDiv = document.getElementById('gov-schemes-list');
     govDiv.innerHTML = govData ? govData.map(s => `<div class="mb-2"><a href="${s.link}" target="_blank" class="text-blue-300 underline">${s.name}</a>: ${s.benefit}</div>`).join('') : '';
   }
@@ -590,9 +590,9 @@
     const home = document.getElementById('family-home').value;
     const dest = document.getElementById('country').value;
     const tuitionUSD = parseFloat(document.getElementById('tuition').value);
-    const data = await safeFetch('http://localhost:8000/api/family-payment', null);
+    const data = await safeFetch('https://edufinance-os.onrender.com/api/family-payment', null);
     if (data) {
-      const res = await fetch('http://localhost:8000/api/family-payment', {
+      const res = await fetch('https://edufinance-os.onrender.com/api/family-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ home_country: home, destination_country: dest, monthly_contribution_home: monthly, tuition_annual_usd: tuitionUSD })
@@ -611,7 +611,7 @@
   // Blockchain save
   document.getElementById('save-blockchain-btn').addEventListener('click', async () => {
     const plan = { total: document.getElementById('total-cost').innerText };
-    const data = await safeFetch('http://localhost:8000/api/save-plan-immutable', null);
+    const data = await safeFetch('https://edufinance-os.onrender.com/api/save-plan-immutable', null);
     if (data) {
       document.getElementById('blockchain-result').innerHTML = `Immutable hash: ${data.hash.substring(0,10)}... <a href="${data.explorer_url}" target="_blank" class="text-blue-300">View</a>`;
     }
@@ -619,7 +619,7 @@
 
   // Affordability badge (call at startup and on country change)
   async function updateAffordabilityBadge(country) {
-    const data = await safeFetch(`http://localhost:8000/api/affordability-score?country=${country}`);
+    const data = await safeFetch(`https://edufinance-os.onrender.com/api/affordability-score?country=${country}`);
     const badge = document.getElementById('affordability-badge');
     if (data) {
       badge.textContent = `Score: ${data.score}`;
@@ -655,7 +655,7 @@
     };
 
     try {
-      const res = await fetch('http://localhost:8000/api/plan', {
+      const res = await fetch('https://edufinance-os.onrender.com/api/plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -678,7 +678,7 @@
       results.classList.remove('hidden');
     } catch (err) {
       console.error('Plan fetch failed:', err);
-      alert('Cannot reach backend. Is it running on localhost:8000?');
+      alert('Cannot reach backend. Is it running on backend?');
     } finally {
       loading.classList.add('hidden');
       btn.disabled = false;
@@ -743,7 +743,7 @@ document.getElementById('payment-form').addEventListener('submit', async (e) => 
 
   // Call backend booking endpoint
   try {
-    const res = await fetch('http://localhost:8000/api/book-counselling', {
+    const res = await fetch('https://edufinance-os.onrender.com/api/book-counselling', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bookingData)
@@ -780,7 +780,7 @@ document.getElementById('payment-form').addEventListener('submit', async (e) => 
       if (!msg) return;
       appendMessage('You', msg);
       input.value = '';
-      const res = await fetch('http://localhost:8000/api/ai-advisor', {
+      const res = await fetch('https://edufinance-os.onrender.com/api/ai-advisor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: msg })

@@ -56,7 +56,7 @@
         profile: { country:'US', degree, university:'Generic', specialization:spec, annual_tuition:55000, living_preference:living, savings:20000 },
         target_countries: targets
       };
-      const res = await fetch('http://localhost:8000/api/planner',{
+      const res = await fetch('https://edufinance-os.onrender.com/api/planner',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify(payload)
