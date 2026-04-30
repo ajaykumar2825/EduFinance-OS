@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduFinance OS · Student Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* Black → dark blue gradient */
+    .background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, #000000 0%, #000000 30%, #0a1628 70%, #0d1f3c 100%);
+      z-index: -2;
+    }
+    /* Floating items container */
+    .float-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .flag-img {
+      position: absolute;
+      width: 50px;
+      height: auto;
+      opacity: 0.7;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.3));
+      animation: floatFlag 14s infinite ease-in-out;
+    }
+    .cap {
+      position: absolute;
+      font-size: 2.5rem;
+      opacity: 0.55;
+      animation: floatCap 18s infinite linear;
+    }
+    .flag-img:nth-child(1) { top: 5%; left: 2%; animation-delay: 0s; }
+    .flag-img:nth-child(2) { top: 15%; left: 85%; animation-delay: -3s; }
+    .flag-img:nth-child(3) { top: 70%; left: 10%; animation-delay: -5s; }
+    .flag-img:nth-child(4) { top: 38%; left: 75%; animation-delay: -7s; }
+    .flag-img:nth-child(5) { top: 25%; left: 45%; animation-delay: -2s; }
+    .flag-img:nth-child(6) { top: 80%; left: 32%; animation-delay: -8s; }
+    .flag-img:nth-child(7) { top: 55%; left: 8%; animation-delay: -4s; }
+    .flag-img:nth-child(8) { top: 88%; left: 68%; animation-delay: -6s; }
+    .flag-img:nth-child(9) { top: 12%; left: 25%; animation-delay: -1s; }
+    .flag-img:nth-child(10){ top: 62%; left: 58%; animation-delay: -9s; }
+
+    .cap:nth-child(1)  { top: 3%; left: 15%; animation-delay: 0s; }
+    .cap:nth-child(2)  { top: 65%; left: 80%; animation-delay: -4s; }
+    .cap:nth-child(3)  { top: 28%; left: 90%; animation-delay: -7s; }
+    .cap:nth-child(4)  { top: 48%; left: 5%; animation-delay: -10s; }
+    .cap:nth-child(5)  { top: 58%; left: 48%; animation-delay: -13s; }
+    .cap:nth-child(6)  { top: 82%; left: 18%; animation-delay: -2s; }
+    .cap:nth-child(7)  { top: 92%; left: 78%; animation-delay: -6s; }
+    .cap:nth-child(8)  { top: 35%; left: 32%; animation-delay: -9s; }
+
+    @keyframes floatFlag {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(-18px) rotate(4deg); }
+      40% { transform: translateY(8px) rotate(-3deg); }
+      60% { transform: translateY(-12px) rotate(2deg); }
+      80% { transform: translateY(5px) rotate(-1deg); }
+    }
+    @keyframes floatCap {
+      0%   { transform: translateY(0) rotate(0deg); }
+      25%  { transform: translateY(-15px) rotate(10deg); }
+      50%  { transform: translateY(10px) rotate(-5deg); }
+      75%  { transform: translateY(-8px) rotate(5deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    /* Glass card */
+    .card-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      padding: 1rem;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+      color: white;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+    }
+    .glass-card h2 {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .input-group {
+      margin-bottom: 1.2rem;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+      color: #cbd5e1;
+    }
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.3s, background 0.3s;
+    }
+    .input-group input:focus,
+    .input-group select:focus {
+      border-color: #3b82f6;
+      background: rgba(255,255,255,0.18);
+    }
+    .btn {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 12px;
+      background: #3b82f6;
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .btn:hover {
+      background: #2563eb;
+      transform: scale(1.02);
+    }
+    .extra-links {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .extra-links a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+    .error-msg {
+      color: #f87171;
+      font-size: 0.8rem;
+      margin-top: -0.8rem;
+      margin-bottom: 0.8rem;
+      display: none;
+    }
+    @media (max-width: 480px) {
+      .glass-card { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="background"></div>
+
+  <!-- Floating real flags -->
+  <div class="float-container">
+    <img class="flag-img" src="https://flagcdn.com/w80/us.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/gb.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/ca.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/au.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/de.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/fr.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/jp.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/in.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/br.png" alt="Flag">
+    <img class="flag-img" src="https://flagcdn.com/w80/za.png" alt="Flag">
+    <span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span>
+    <span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span>
+    <span class="cap">🎓</span><span class="cap">🎓</span>
+  </div>
+
+  <!-- Login card -->
+  <div class="card-center">
+    <div class="glass-card">
+      <h2>Student Login</h2>
+      <form id="login-form">
+        <div class="input-group">
+          <label for="email">Email or Username</label>
+          <input type="text" id="email" placeholder="you@edu.edu" required>
+        </div>
+        <!-- NEW: Home country selection -->
+        <div class="input-group">
+          <label for="home-country">Your Home Country</label>
+          <select id="home-country" required>
+            <option value="US">🇺🇸 United States</option>
+            <option value="IN">🇮🇳 India</option>
+            <option value="UK">🇬🇧 United Kingdom</option>
+            <option value="CA">🇨🇦 Canada</option>
+            <option value="AU">🇦🇺 Australia</option>
+            <option value="DE">🇩🇪 Germany</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+        <div class="error-msg" id="error-msg">Invalid credentials (demo)</div>
+        <button type="submit" class="btn">Sign In</button>
+        <div class="extra-links">
+          <a href="#">Forgot password?</a> ·
+          <a href="#">Register</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const homeCountry = document.getElementById('home-country').value;
+
+      if (email && password) {
+        // Save home country for the dashboard
+        localStorage.setItem('homeCountry', homeCountry);
+        window.location.href = 'dashboard.html';
+      } else {
+        document.getElementById('error-msg').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

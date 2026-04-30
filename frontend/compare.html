@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduFinance OS · Degree Comparison</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',sans-serif; min-height:100vh; background: linear-gradient(to bottom, #000 0%, #000 30%, #0a1628 70%, #0d1f3c 100%); background-attachment:fixed; color:white; }
+    .glass-panel { background:rgba(255,255,255,0.08); backdrop-filter:blur(15px); border:1px solid rgba(255,255,255,0.2); border-radius:20px; box-shadow:0 20px 40px rgba(0,0,0,0.4); }
+    .glass-header { background:rgba(255,255,255,0.06); backdrop-filter:blur(15px); border-bottom:1px solid rgba(255,255,255,0.1); }
+    .glass-input,.glass-select { background:rgba(255,255,255,0.12)!important; border:1px solid rgba(255,255,255,0.25)!important; color:white!important; }
+    label { color:#cbd5e1!important; }
+  </style>
+</head>
+<body>
+  <header class="glass-header sticky top-0 z-50 text-white py-4 px-6 flex justify-between items-center">
+    <div><h1 class="text-3xl font-bold">EduFinance OS</h1><p class="text-blue-200 text-sm">Degree Comparison</p></div>
+    <a href="dashboard.html" class="text-white/80 hover:text-white underline">Back to Dashboard</a>
+  </header>
+  <main class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="glass-panel p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">Compare Two Degrees</h2>
+      <form id="compare-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div><label>Your Country</label><select id="profile-country" class="glass-select w-full rounded-lg px-3 py-2"><option value="US">US</option><option value="UK">UK</option><option value="CA">CA</option><option value="DE">DE</option></select></div>
+        <div><label>Your Degree</label><select id="degree" class="glass-select w-full rounded-lg px-3 py-2"><option value="bachelors">Bachelors</option><option value="masters" selected>Masters</option></select></div>
+        <div><label>Your Specialization</label><input type="text" id="specialization" value="Computer Science" class="glass-input w-full rounded-lg px-3 py-2"></div>
+        <div><label>Your University</label><input type="text" id="university" value="Stanford" class="glass-input w-full rounded-lg px-3 py-2"></div>
+        <div><label>Your Tuition ($)</label><input type="number" id="tuition" value="55000" class="glass-input w-full rounded-lg px-3 py-2"></div>
+        <div><label>Compare with</label><select id="compare-with" class="glass-select w-full rounded-lg px-3 py-2">
+          <option>CS @ Uni Stuttgart</option><option>MBA @ Harvard</option><option>CS @ UofT</option>
+        </select></div>
+        <div class="flex items-end"><button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg">Compare</button></div>
+      </form>
+    </div>
+    <div id="comparison-result" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+  </main>
+  <script>
+    const HOME = localStorage.getItem('homeCountry')||'US';
+    const EX_RATES = { US:1, UK:0.79, CA:1.37, AU:1.53, DE:0.93, IN:83.5 };
+    const CC = { US:'USD', UK:'GBP', CA:'CAD', DE:'EUR' };
+    function formatCurr(usd, country){ return new Intl.NumberFormat('en-US',{style:'currency',currency:CC[country]}).format(usd*(EX_RATES[country]||1)); }
+    document.getElementById('compare-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const profile = {
+        country: document.getElementById('profile-country').value,
+        degree: document.getElementById('degree').value,
+        university: document.getElementById('university').value,
+        specialization: document.getElementById('specialization').value,
+        annual_tuition: parseFloat(document.getElementById('tuition').value),
+        living_preference: 'shared',
+        savings: 20000
+      };
+      const compareWith = document.getElementById('compare-with').value;
+      const res = await fetch('http://localhost:8000/api/compare-degrees',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ profile, compare_with: compareWith })
+      });
+      const data = await res.json();
+      const dest = profile.country;
+      const home = HOME;
+      document.getElementById('comparison-result').innerHTML = `
+        <div class="glass-panel p-5">
+          <h3 class="font-bold text-lg">${data.degree_a.name}</h3>
+          <p>Total Cost: ${formatCurr(data.degree_a.total_cost, dest)} (${formatCurr(data.degree_a.total_cost, home)})</p>
+          <p>Avg Salary: ${formatCurr(data.degree_a.avg_salary, dest)}</p>
+          <p>Employment Rate: ${(data.degree_a.employment_rate*100).toFixed(0)}%</p>
+          <p>Estimated ROI: ${formatCurr(data.degree_a.roi, dest)}</p>
+        </div>
+        <div class="glass-panel p-5">
+          <h3 class="font-bold text-lg">${data.degree_b.name}</h3>
+          <p>Total Cost: ${formatCurr(data.degree_b.total_cost, dest)} (${formatCurr(data.degree_b.total_cost, home)})</p>
+          <p>Avg Salary: ${formatCurr(data.degree_b.avg_salary, dest)}</p>
+          <p>Employment Rate: ${(data.degree_b.employment_rate*100).toFixed(0)}%</p>
+          <p>Estimated ROI: ${formatCurr(data.degree_b.roi, dest)}</p>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

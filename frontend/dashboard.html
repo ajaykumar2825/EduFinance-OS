@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduFinance OS · Full Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',sans-serif; min-height:100vh; background: linear-gradient(to bottom, #000 0%, #000 30%, #0a1628 70%, #0d1f3c 100%); background-attachment:fixed; color:white; }
+    .float-container { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+    .flag-img { position:absolute; width:50px; height:auto; opacity:0.7; filter:drop-shadow(0 0 6px rgba(255,255,255,0.3)); animation:floatFlag 14s infinite ease-in-out; }
+    .cap { position:absolute; font-size:2.5rem; opacity:0.55; animation:floatCap 18s infinite linear; }
+    .flag-img:nth-child(1) { top:5%; left:2%; animation-delay:0s; }
+    .flag-img:nth-child(2) { top:15%; left:85%; animation-delay:-3s; }
+    .flag-img:nth-child(3) { top:70%; left:10%; animation-delay:-5s; }
+    .flag-img:nth-child(4) { top:38%; left:75%; animation-delay:-7s; }
+    .flag-img:nth-child(5) { top:25%; left:45%; animation-delay:-2s; }
+    .flag-img:nth-child(6) { top:80%; left:32%; animation-delay:-8s; }
+    .flag-img:nth-child(7) { top:55%; left:8%; animation-delay:-4s; }
+    .flag-img:nth-child(8) { top:88%; left:68%; animation-delay:-6s; }
+    .flag-img:nth-child(9) { top:12%; left:25%; animation-delay:-1s; }
+    .flag-img:nth-child(10){ top:62%; left:58%; animation-delay:-9s; }
+    .cap:nth-child(1)  { top:3%; left:15%; animation-delay:0s; }
+    .cap:nth-child(2)  { top:65%; left:80%; animation-delay:-4s; }
+    .cap:nth-child(3)  { top:28%; left:90%; animation-delay:-7s; }
+    .cap:nth-child(4)  { top:48%; left:5%; animation-delay:-10s; }
+    .cap:nth-child(5)  { top:58%; left:48%; animation-delay:-13s; }
+    .cap:nth-child(6)  { top:82%; left:18%; animation-delay:-2s; }
+    .cap:nth-child(7)  { top:92%; left:78%; animation-delay:-6s; }
+    .cap:nth-child(8)  { top:35%; left:32%; animation-delay:-9s; }
+    @keyframes floatFlag {
+      0%,100%{ transform:translateY(0) rotate(0deg); }
+      20%{ transform:translateY(-18px) rotate(4deg); }
+      40%{ transform:translateY(8px) rotate(-3deg); }
+      60%{ transform:translateY(-12px) rotate(2deg); }
+      80%{ transform:translateY(5px) rotate(-1deg); }
+    }
+    @keyframes floatCap {
+      0%{ transform:translateY(0) rotate(0deg); }
+      25%{ transform:translateY(-15px) rotate(10deg); }
+      50%{ transform:translateY(10px) rotate(-5deg); }
+      75%{ transform:translateY(-8px) rotate(5deg); }
+      100%{ transform:translateY(0) rotate(0deg); }
+    }
+    .glass-panel { background:rgba(255,255,255,0.08); backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px); border:1px solid rgba(255,255,255,0.2); border-radius:20px; box-shadow:0 20px 40px rgba(0,0,0,0.4); }
+    .glass-header { background:rgba(255,255,255,0.06); backdrop-filter:blur(15px); border-bottom:1px solid rgba(255,255,255,0.1); }
+    .glass-input, .glass-select { background:rgba(255,255,255,0.12)!important; border:1px solid rgba(255,255,255,0.25)!important; color:white!important; }
+    .glass-input::placeholder { color:rgba(255,255,255,0.5)!important; }
+    .glass-input:focus, .glass-select:focus { border-color:#3b82f6!important; background:rgba(255,255,255,0.2)!important; outline:none!important; }
+    label { color:#cbd5e1!important; }
+    .glass-select option {
+  background: #111827;   /* solid dark background */
+  color: white;          /* readable white text */
+}
+.glass-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='white' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  appearance: none;       /* removes default arrow for custom one */
+}
+    .risk-low { color:#10b981; } .risk-medium { color:#f59e0b; } .risk-high { color:#ef4444; }
+    .gauge-container { position:relative; width:200px; height:120px; margin:0 auto; }
+    .gauge-bg { width:100%; height:100%; border-radius:150px 150px 0 0; background:rgba(255,255,255,0.1); overflow:hidden; position:relative; }
+    .gauge-fill { position:absolute; bottom:0; width:100%; border-radius:150px 150px 0 0; transform-origin:bottom center; }
+    .gauge-needle { position:absolute; bottom:-5px; left:50%; width:4px; height:60px; background:white; transform-origin:bottom center; transform:rotate(-90deg); border-radius:2px; }
+    .gauge-center { position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); width:16px; height:16px; background:white; border-radius:50%; }
+    .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); backdrop-filter:blur(5px); z-index:1000; justify-content:center; align-items:center; }
+    .modal-content { background:#1e293b; border-radius:20px; padding:2rem; max-width:450px; width:90%; box-shadow:0 30px 50px rgba(0,0,0,0.5); position:relative; animation:slideUp 0.3s ease; color:white; }
+    @keyframes slideUp { from{ transform:translateY(20px);opacity:0; } to{ transform:translateY(0);opacity:1; } }
+    .modal-close { position:absolute; top:10px; right:15px; font-size:1.5rem; cursor:pointer; color:#94a3b8; }
+    .btn-green { background:#10b981; } .btn-green:hover { background:#059669; }
+    .volatility-meter { width:100px; height:100px; border-radius:50%; background: conic-gradient(#10b981 0deg 120deg, #f59e0b 120deg 240deg, #ef4444 240deg 360deg); position:relative; margin:0 auto; }
+    .volatility-needle { position:absolute; width:2px; height:50%; background:white; left:50%; bottom:50%; transform-origin:bottom center; }
+    .afford-badge { display:inline-block; background:rgba(16,185,129,0.2); color:#10b981; padding:0.2rem 0.8rem; border-radius:20px; font-size:0.8rem; margin-left:0.5rem; }
+    .chat-widget { position:fixed; bottom:20px; right:20px; z-index:2000; }
+    .chat-bubble { background:#3b82f6; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.5); }
+    .chat-window { display:none; position:absolute; bottom:70px; right:0; width:300px; height:400px; background:#1e293b; border-radius:15px; border:1px solid rgba(255,255,255,0.2); flex-direction:column; }
+    .chat-messages { flex-grow:1; overflow-y:auto; padding:10px; }
+    .chat-input-area { display:flex; padding:10px; border-top:1px solid rgba(255,255,255,0.1); }
+    .chat-input-area input { flex-grow:1; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:0.5rem; color:white; }
+    .chat-input-area button { margin-left:5px; background:#3b82f6; border:none; border-radius:8px; padding:0.5rem 1rem; color:white; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <!-- Floating flags & caps -->
+  <div class="float-container">
+    <img class="flag-img" src="https://flagcdn.com/w80/us.png" alt="US"><img class="flag-img" src="https://flagcdn.com/w80/gb.png" alt="UK"><img class="flag-img" src="https://flagcdn.com/w80/ca.png" alt="CA"><img class="flag-img" src="https://flagcdn.com/w80/au.png" alt="AU"><img class="flag-img" src="https://flagcdn.com/w80/de.png" alt="DE"><img class="flag-img" src="https://flagcdn.com/w80/fr.png" alt="FR"><img class="flag-img" src="https://flagcdn.com/w80/jp.png" alt="JP"><img class="flag-img" src="https://flagcdn.com/w80/in.png" alt="IN"><img class="flag-img" src="https://flagcdn.com/w80/br.png" alt="BR"><img class="flag-img" src="https://flagcdn.com/w80/za.png" alt="ZA">
+    <span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span><span class="cap">🎓</span>
+  </div>
+
+  <!-- Header -->
+  <header class="glass-header sticky top-0 z-50 text-white py-4 px-6 flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">EduFinance OS</h1>
+      <p class="text-blue-200 text-sm">Before you sign the loan, know your financial future</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="bg-white/20 px-3 py-1 rounded-full text-sm">Full Stack</span>
+      <button id="open-booking-btn" class="btn-green text-white px-4 py-2 rounded-lg font-semibold transition-colors hover:bg-green-600">
+        <i class="fa-solid fa-calendar-check mr-1"></i> Book Counselling
+      </button>
+      <a href="compare.html" class="text-white/80 hover:text-white underline text-sm">Compare</a>
+      <a href="planner.html" class="text-white/80 hover:text-white underline text-sm">Planner</a>
+      <a href="parent-dashboard.html" class="text-white/80 hover:text-white underline text-sm">Parent</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Profile Form -->
+    <div class="glass-panel p-6 mb-8">
+      <h2 class="text-2xl font-semibold text-white mb-4">
+        <i class="fa-solid fa-user-graduate mr-2 text-blue-400"></i>Your Education Plan
+      </h2>
+      <form id="profile-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Country with affordability badge space -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Country <span id="affordability-badge" class="afford-badge hidden"></span></label>
+          <select id="country" class="glass-select w-full border rounded-lg px-3 py-2">
+            <option value="US">🇺🇸 United States</option>
+            <option value="UK">🇬🇧 United Kingdom</option>
+            <option value="CA">🇨🇦 Canada</option>
+            <option value="AU">🇦🇺 Australia</option>
+            <option value="DE">🇩🇪 Germany</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Degree</label>
+          <select id="degree" class="glass-select w-full border rounded-lg px-3 py-2">
+            <option value="bachelors">Bachelor's</option>
+            <option value="masters" selected>Master's</option>
+            <option value="phd">PhD</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">University</label>
+          <input type="text" id="university" value="Stanford University" class="glass-input w-full rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Specialization</label>
+          <input type="text" id="specialization" value="Computer Science" class="glass-input w-full rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Annual Tuition ($)</label>
+          <input type="number" id="tuition" value="55000" class="glass-input w-full rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Living Preference</label>
+          <select id="living" class="glass-select w-full border rounded-lg px-3 py-2">
+            <option value="on_campus">On Campus</option>
+            <option value="shared" selected>Off-Campus Shared</option>
+            <option value="private">Private Apartment</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Existing Savings ($)</label>
+          <input type="number" id="savings" value="20000" class="glass-input w-full rounded-lg px-3 py-2">
+        </div>
+        <div class="flex items-end">
+          <button type="submit" id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors">
+            <i class="fa-solid fa-calculator"></i> Calculate My Plan
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Section (hidden initially) -->
+    <div id="results-container" class="hidden space-y-6">
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-panel p-5 border-l-4 border-blue-400">
+          <p class="text-sm text-gray-300 uppercase tracking-wide">Total Program Cost</p>
+          <p id="total-cost" class="text-3xl font-bold mt-1">$0</p>
+        </div>
+        <div class="glass-panel p-5 border-l-4 border-purple-400">
+          <p class="text-sm text-gray-300 uppercase tracking-wide">Loan You'll Need</p>
+          <p id="loan-needed" class="text-3xl font-bold mt-1">$0</p>
+        </div>
+        <div class="glass-panel p-5 border-l-4" id="risk-card">
+          <p class="text-sm text-gray-300 uppercase tracking-wide">Financial Risk</p>
+          <p id="risk-level" class="text-3xl font-bold mt-1">—</p>
+        </div>
+      </div>
+
+      <!-- Yearly Chart -->
+      <div class="glass-panel p-5">
+        <h3 class="text-lg font-semibold text-white mb-3">📅 Year-by-Year Cost Breakdown</h3>
+        <div class="h-64"><canvas id="yearlyChart"></canvas></div>
+        <p class="text-xs text-gray-400 mt-2">Chart shown in USD (base currency).</p>
+      </div>
+
+      <!-- Loan Comparison Table -->
+      <div class="glass-panel p-5">
+        <h3 class="text-lg font-semibold text-white mb-3">💰 Loan Comparison</h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-white/10">
+              <tr>
+                <th class="px-4 py-2 text-left text-gray-200">Lender</th>
+                <th class="px-4 py-2 text-left text-gray-200">Interest Rate</th>
+                <th class="px-4 py-2 text-left text-gray-200">Monthly Payment</th>
+                <th class="px-4 py-2 text-left text-gray-200">Total Repayment</th>
+              </tr>
+            </thead>
+            <tbody id="loan-table-body" class="text-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Scholarships & ROI -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-panel p-5">
+          <h3 class="text-lg font-semibold text-white mb-3">🎓 Top Scholarship Matches</h3>
+          <div id="scholarship-list" class="space-y-3"></div>
+          <p id="no-scholarships" class="text-gray-300 italic hidden">No scholarships matched.</p>
+        </div>
+        <div class="glass-panel p-5 flex flex-col items-center">
+          <h3 class="text-lg font-semibold text-white mb-3 w-full">📈 Return on Investment</h3>
+          <div class="gauge-container mt-2">
+            <div class="gauge-bg">
+              <div id="gauge-fill" class="gauge-fill bg-green-500" style="height:0%"></div>
+            </div>
+            <div id="gauge-needle" class="gauge-needle" style="transform:rotate(-90deg)"></div>
+            <div class="gauge-center"></div>
+          </div>
+          <div class="mt-1 text-center">
+            <span id="debt-to-income" class="text-2xl font-bold">0%</span>
+            <p class="text-xs text-gray-400">Debt-to-Income Ratio</p>
+          </div>
+          <div class="mt-4 text-center">
+            <p class="text-gray-300">Avg. Starting Salary: <span id="avg-salary" class="font-semibold">$0</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Live Exchange Rates & Volatility -->
+      <div class="glass-panel p-5">
+        <h3 class="text-lg font-semibold text-white mb-3">
+          💱 Live Exchange Rates (USD → <span id="exchange-target">Your Currency</span>)
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <p class="text-gray-300">Current Rate</p>
+            <p id="current-rate" class="text-2xl font-bold">--</p>
+            <p id="rate-direction" class="text-xs text-green-400">--</p>
+          </div>
+          <div class="h-32"><canvas id="exchangeChart"></canvas></div>
+          <div>
+            <p class="text-gray-300 text-center">Volatility</p>
+            <div class="volatility-meter">
+              <div id="volatility-needle" class="volatility-needle" style="transform:rotate(0deg);"></div>
+            </div>
+            <p id="volatility-label" class="text-center text-xs mt-2">--</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inflation & Forex Projection -->
+      <div class="glass-panel p-5">
+        <h3 class="text-lg font-semibold text-white mb-3">📈 5‑Year Projections</h3>
+        <div id="inflation-projection" class="grid grid-cols-2 gap-3 text-sm"></div>
+      </div>
+
+      <!-- Smart Payment Timing Alert -->
+      <div id="payment-timing-box" class="glass-panel p-5 bg-yellow-400/10 border border-yellow-400/30 hidden">
+        <p id="timing-advice" class="text-yellow-400"><i class="fa-solid fa-lightbulb mr-2"></i> Loading best time to pay...</p>
+      </div>
+
+      <!-- Visa, Hidden Costs, Emergency Reserve (Collapsible) -->
+      <details class="glass-panel p-5">
+        <summary class="text-lg font-semibold text-white cursor-pointer">✈️ Visa, Relocation & Hidden Costs</summary>
+        <div id="visa-costs" class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm"></div>
+        <div id="hidden-costs" class="mt-3"></div>
+        <div id="emergency-reserve" class="mt-3 text-blue-300 font-semibold"></div>
+      </details>
+
+      <!-- Family Payment Simulator -->
+      <div class="glass-panel p-5">
+        <h3 class="text-lg font-semibold text-white mb-3">👪 Family Payment Simulator</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div><label>Monthly Contribution (Home Currency)</label><input type="number" id="family-monthly" value="50000" class="glass-input w-full rounded-lg px-3 py-2"></div>
+          <div><label>Home Country</label><select id="family-home" class="glass-select w-full rounded-lg px-3 py-2"><option value="IN">India (INR)</option><option value="US">USA (USD)</option><option value="GB">UK (GBP)</option></select></div>
+          <div class="flex items-end"><button id="simulate-family-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg w-full">Simulate</button></div>
+        </div>
+        <div id="family-result" class="mt-4 hidden glass-panel p-3"></div>
+      </div>
+
+      <!-- Country Affordability Score (dynamically updated) -->
+      <!-- Already integrated as badge next to country, but also a summary card -->
+      <div id="affordability-summary" class="glass-panel p-5 text-center hidden">
+        <p class="text-gray-300">Country Affordability Score</p>
+        <p id="afford-score" class="text-3xl font-bold text-green-400"></p>
+      </div>
+
+      <!-- Blockchain Save Button -->
+      <div class="text-center">
+        <button id="save-blockchain-btn" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+          <i class="fa-solid fa-link"></i> Save Plan Immutable (Blockchain)
+        </button>
+        <p id="blockchain-result" class="text-xs text-gray-400 mt-2"></p>
+      </div>
+
+      <!-- Job Market Snapshot -->
+      <div class="glass-panel p-5">
+        <h3 class="text-lg font-semibold text-white mb-3">📊 Job Market Snapshot</h3>
+        <div id="job-market-data" class="grid grid-cols-2 gap-3 text-sm"></div>
+      </div>
+
+      <!-- Government Schemes -->
+      <div class="glass-panel p-5">
+        <h3 class="text-lg font-semibold text-white mb-3">🏛️ Government Schemes</h3>
+        <div id="gov-schemes-list"></div>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+      <div class="flex flex-col items-center">
+        <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-400"></i>
+        <p class="mt-2 text-white">Analyzing your financial future...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Booking Modal -->
+<!-- Booking Modal (now with payment step) -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal-content">
+    <span class="modal-close" id="close-modal">&times;</span>
+    <h2 class="text-xl font-bold mb-4" id="booking-modal-title">📅 Book a Counselling Session</h2>
+
+    <!-- Step 1: Booking details form (visible initially) -->
+    <div id="booking-step-1">
+      <form id="booking-form">
+        <div class="mb-3"><label class="block text-sm font-medium text-gray-300 mb-1">Full Name</label><input type="text" id="booking-name" class="glass-input w-full border rounded-lg px-3 py-2" required></div>
+        <div class="mb-3"><label class="block text-sm font-medium text-gray-300 mb-1">Email</label><input type="email" id="booking-email" class="glass-input w-full border rounded-lg px-3 py-2" required></div>
+        <div class="mb-3"><label class="block text-sm font-medium text-gray-300 mb-1">Preferred Date</label><input type="date" id="booking-date" class="glass-input w-full border rounded-lg px-3 py-2" required></div>
+        <div class="mb-3"><label class="block text-sm font-medium text-gray-300 mb-1">Time Slot</label><select id="booking-time" class="glass-select w-full border rounded-lg px-3 py-2" required>
+          <option value="">-- Select --</option>
+          <option>9:00 AM – 10:00 AM</option><option>10:00 AM – 11:00 AM</option><option>11:00 AM – 12:00 PM</option>
+          <option>1:00 PM – 2:00 PM</option><option>3:00 PM – 4:00 PM</option>
+        </select></div>
+        <div class="mb-4"><label class="block text-sm font-medium text-gray-300 mb-1">Message (optional)</label><textarea id="booking-message" rows="3" class="glass-input w-full border rounded-lg px-3 py-2"></textarea></div>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-colors">
+          Continue to Payment
+        </button>
+      </form>
+    </div>
+
+    <!-- Step 2: Payment form (hidden initially) -->
+    <div id="booking-step-2" style="display:none;">
+      <h3 class="text-lg font-semibold text-white mb-3">💳 Payment Details</h3>
+      <form id="payment-form">
+        <div class="mb-3"><label class="block text-sm font-medium text-gray-300 mb-1">Card Number</label><input type="text" id="card-number" placeholder="1234 5678 9012 3456" class="glass-input w-full border rounded-lg px-3 py-2" required></div>
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div><label class="block text-sm font-medium text-gray-300 mb-1">Expiry</label><input type="text" id="card-expiry" placeholder="MM/YY" class="glass-input w-full border rounded-lg px-3 py-2" required></div>
+          <div><label class="block text-sm font-medium text-gray-300 mb-1">CVV</label><input type="text" id="card-cvv" placeholder="123" class="glass-input w-full border rounded-lg px-3 py-2" required></div>
+        </div>
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 rounded-lg transition-colors">
+          Pay & Book Session
+        </button>
+      </form>
+      <button id="back-to-booking" class="mt-3 w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg">Back</button>
+    </div>
+
+    <!-- Step 3: Processing spinner (hidden) -->
+    <div id="booking-step-3" style="display:none;" class="text-center py-4">
+      <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-400"></i>
+      <p class="mt-2 text-white">Processing payment...</p>
+    </div>
+
+    <!-- Step 4: Success message (hidden) -->
+    <div id="booking-step-4" style="display:none;" class="text-center py-4">
+      <i class="fa-solid fa-circle-check text-4xl text-green-400"></i>
+      <p id="booking-confirmation-message" class="mt-2 text-white font-semibold"></p>
+    </div>
+  </div>
+</div>
+
+  <!-- AI Chat Widget -->
+  <div class="chat-widget">
+    <div class="chat-window" id="chat-window">
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Ask AI advisor...">
+        <button id="chat-send">Send</button>
+      </div>
+    </div>
+    <div class="chat-bubble" id="chat-bubble">
+      <i class="fa-solid fa-robot text-white text-2xl"></i>
+    </div>
+  </div>
+
+  <!-- JavaScript (Everything) -->
+<script>
+  // ---------- Currency helpers ----------
+  const EXCHANGE_RATES = { US:1, UK:0.79, CA:1.37, AU:1.53, DE:0.93, IN:83.5 };
+  const CURRENCY_CODES = { US:'USD', UK:'GBP', CA:'CAD', AU:'AUD', DE:'EUR', IN:'INR' };
+  const HOME_COUNTRY = localStorage.getItem('homeCountry') || 'US';
+  let DESTINATION_COUNTRY = 'US';
+
+  function convertFromUSD(usd, target) { return usd * (EXCHANGE_RATES[target] || 1); }
+  function formatCurrency(amount, country) {
+    const code = CURRENCY_CODES[country] || 'USD';
+    const localeMap = { IN:'en-IN', DE:'de-DE' };
+    return new Intl.NumberFormat(localeMap[country]||'en-US', {style:'currency', currency:code}).format(amount);
+  }
+  function formatDual(usd) {
+    const destAmt = convertFromUSD(usd, DESTINATION_COUNTRY);
+    const homeAmt = convertFromUSD(usd, HOME_COUNTRY);
+    return `<span>${formatCurrency(destAmt, DESTINATION_COUNTRY)}</span><br><small class="text-gray-400">(${formatCurrency(homeAmt, HOME_COUNTRY)})</small>`;
+  }
+
+  // Chart instances
+  let yearlyChartInstance = null;
+  let exchangeChartInstance = null;
+
+  function resetGauge() {
+    document.getElementById('gauge-fill').style.height = '0%';
+    document.getElementById('gauge-needle').style.transform = 'rotate(-90deg)';
+    document.getElementById('debt-to-income').textContent = '0%';
+  }
+  function updateGauge(ratio) {
+    const pct = Math.min(ratio * 100, 100);
+    const angle = -90 + (pct / 100) * 180;
+    const fill = document.getElementById('gauge-fill');
+    fill.style.height = pct + '%';
+    fill.className = 'gauge-fill ' + (ratio > 0.2 ? 'bg-red-500' : ratio > 0.1 ? 'bg-yellow-500' : 'bg-green-500');
+    document.getElementById('gauge-needle').style.transform = `rotate(${angle}deg)`;
+    document.getElementById('debt-to-income').textContent = (ratio * 100).toFixed(1) + '%';
+  }
+
+  function renderYearlyChart(breakdown) {
+    const ctx = document.getElementById('yearlyChart').getContext('2d');
+    if (yearlyChartInstance) yearlyChartInstance.destroy();
+    const labels = breakdown.map(y => 'Year ' + y.year);
+    yearlyChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Tuition', data: breakdown.map(y => y.tuition), backgroundColor: '#3b82f6', borderRadius: 4 },
+          { label: 'Living', data: breakdown.map(y => y.living), backgroundColor: '#8b5cf6', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: 'white' } } },
+        scales: { x: { stacked: true, ticks: { color: 'white' } }, y: { stacked: true, beginAtZero: true, ticks: { color: 'white', callback: v => '$' + v.toLocaleString() } } }
+      }
+    });
+  }
+
+  function renderLoanTable(loans) {
+    const tbody = document.getElementById('loan-table-body');
+    tbody.innerHTML = loans.map(l => {
+      const monDual = formatDual(parseInt(l.monthly_payment));
+      const totDual = formatDual(parseInt(l.total_repayment));
+      return `<tr class="border-b border-white/10 hover:bg-white/5">
+        <td class="px-4 py-3 font-medium">${l.lender}</td><td class="px-4 py-3">${l.interest_rate}</td>
+        <td class="px-4 py-3 font-semibold">${monDual}</td><td class="px-4 py-3">${totDual}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderScholarships(list) {
+    const cont = document.getElementById('scholarship-list');
+    const noMatch = document.getElementById('no-scholarships');
+    if (!list || !list.length) { cont.innerHTML = ''; noMatch.classList.remove('hidden'); return; }
+    noMatch.classList.add('hidden');
+    cont.innerHTML = list.map(s => {
+      const pct = s.match_score ? Math.min(s.match_score * 20, 100) : 50;
+      const amtDual = formatDual(parseInt(s.amount));
+      return `<div class="border border-white/20 rounded-lg p-3 flex justify-between items-center bg-white/5">
+        <div><p class="font-medium text-white">${s.name}</p><p class="text-xs text-gray-300">Deadline: ${s.deadline}</p>
+        <div class="w-full bg-white/20 rounded-full h-1.5 mt-1"><div class="bg-blue-400 h-1.5 rounded-full" style="width:${pct}%"></div></div></div>
+        <div class="text-right"><span class="font-bold text-green-400">${amtDual}</span><p class="text-xs text-gray-400">${pct}% match</p></div>
+      </div>`;
+    }).join('');
+  }
+
+  function updateRiskCard(level) {
+    const card = document.getElementById('risk-card');
+    const el = document.getElementById('risk-level');
+    let color = 'border-l-green-400', cls = 'risk-low';
+    if (level === 'Risky') { color = 'border-l-red-400'; cls = 'risk-high'; }
+    else if (level === 'Cautious') { color = 'border-l-yellow-400'; cls = 'risk-medium'; }
+    card.className = card.className.replace(/border-l-\w+-\d+/g, color);
+    el.className = 'text-3xl font-bold mt-1 ' + cls;
+    el.textContent = level;
+  }
+
+  // ---------- Feature API Calls (all guarded) ----------
+  async function safeFetch(url, fallback = null) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Bad response');
+      return await res.json();
+    } catch (err) {
+      console.warn('Failed to fetch', url, err);
+      return fallback;
+    }
+  }
+
+  async function loadAllSupplementaryData() {
+    const dest = DESTINATION_COUNTRY;
+    document.getElementById('exchange-target').textContent = CURRENCY_CODES[dest] || dest;
+
+    // Exchange rates
+    const exData = await safeFetch(`http://localhost:8000/api/exchange-rates?base=USD&target=${dest}`);
+    if (exData) {
+      document.getElementById('current-rate').textContent = exData.current_rate;
+      document.getElementById('rate-direction').textContent = `${exData.direction} (${exData.change_percent}%)`;
+      const ctx = document.getElementById('exchangeChart').getContext('2d');
+      if (exchangeChartInstance) exchangeChartInstance.destroy();
+      exchangeChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [...Array(30).keys()], datasets: [{ label: 'Rate', data: exData.trend_30_days, borderColor: '#3b82f6', borderWidth: 2, pointRadius: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { display: false }, y: { display: true } }, plugins: { legend: { display: false } } }
+      });
+    }
+
+    // Volatility
+    const volData = await safeFetch(`http://localhost:8000/api/volatility?base=USD&target=${dest}`);
+    if (volData) {
+      const angle = volData.volatility_index * 180 - 90;
+      document.getElementById('volatility-needle').style.transform = `rotate(${angle}deg)`;
+      document.getElementById('volatility-label').textContent = `${volData.risk_level} Risk`;
+    }
+
+    // Payment timing
+    const tuition = document.getElementById('tuition').value;
+    const timData = await safeFetch(`http://localhost:8000/api/payment-timing?base=USD&target=${dest}&amount_usd=${tuition}`);
+    if (timData?.advice) {
+      document.getElementById('payment-timing-box').classList.remove('hidden');
+      document.getElementById('timing-advice').innerHTML = `<i class="fa-solid fa-lightbulb mr-2"></i>${timData.advice}`;
+    }
+
+    // Inflation projection
+    const infData = await safeFetch(`http://localhost:8000/api/inflation-forex?country=${dest}`);
+    if (infData) {
+      document.getElementById('inflation-projection').innerHTML = `
+        <div>Tuition Inflation: <strong>${(infData.projected_tuition_inflation_annual * 100).toFixed(1)}% / year</strong></div>
+        <div>Currency Depreciation: <strong>${(infData.projected_currency_depreciation_annual * 100).toFixed(1)}% / year</strong></div>
+        <div>5‑Yr Tuition Increase: <strong>${(infData.five_year_cost_increase * 100).toFixed(1)}%</strong></div>
+        <div>5‑Yr Forex Loss: <strong>${(infData.five_year_forex_loss * 100).toFixed(1)}%</strong></div>`;
+    }
+
+    // Visa costs
+    const visaData = await safeFetch(`http://localhost:8000/api/visa-costs?country=${dest}`);
+    const visaDiv = document.getElementById('visa-costs');
+    visaDiv.innerHTML = visaData ? Object.entries(visaData).map(([key, val]) => `<div><span class="text-gray-300 capitalize">${key.replace(/_/g,' ')}:</span> <strong>${formatCurrency(val, dest)}</strong></div>`).join('') : '';
+
+    // Hidden costs
+    const hidData = await safeFetch(`http://localhost:8000/api/hidden-costs?country=${dest}`);
+    const hidDiv = document.getElementById('hidden-costs');
+    hidDiv.innerHTML = hidData ? `<h4 class="text-gray-300 font-semibold mt-2">Hidden Costs:</h4>` + Object.entries(hidData).map(([key, val]) => `<div><span class="text-gray-300 capitalize">${key.replace(/_/g,' ')}:</span> <strong>${formatCurrency(val, dest)}</strong></div>`).join('') : '';
+
+    // Emergency reserve (needs total cost)
+    const totalCostEl = document.getElementById('total-cost');
+    const totalCostText = totalCostEl ? totalCostEl.textContent.replace(/[^0-9.]/g, '') : '0';
+    const totalCost = parseFloat(totalCostText) || 0;
+    const emData = await safeFetch(`http://localhost:8000/api/emergency-reserve?country=${dest}&total_cost_usd=${totalCost}`);
+    document.getElementById('emergency-reserve').innerHTML = emData ? `🆘 Recommended Emergency Reserve: <strong>${formatCurrency(emData.recommended_reserve_usd, dest)}</strong> (${emData.purpose})` : '';
+
+    // Job market
+    const spec = document.getElementById('specialization').value;
+    const jobData = await safeFetch(`http://localhost:8000/api/job-market/${encodeURIComponent(spec)}/${dest}`);
+    if (jobData) {
+      document.getElementById('job-market-data').innerHTML = `
+        <div><span class="text-gray-300">Open Positions:</span> <strong>${jobData.open_positions.toLocaleString()}</strong></div>
+        <div><span class="text-gray-300">Avg Salary:</span> <strong>${formatDual(jobData.avg_salary)}</strong></div>
+        <div><span class="text-gray-300">Trend:</span> <span class="text-green-400">${jobData.demand_trend}</span></div>`;
+    }
+
+    // Government schemes
+    const govData = await safeFetch(`http://localhost:8000/api/government-schemes/${dest}`);
+    const govDiv = document.getElementById('gov-schemes-list');
+    govDiv.innerHTML = govData ? govData.map(s => `<div class="mb-2"><a href="${s.link}" target="_blank" class="text-blue-300 underline">${s.name}</a>: ${s.benefit}</div>`).join('') : '';
+  }
+
+  // Family payment simulation
+  document.getElementById('simulate-family-btn').addEventListener('click', async () => {
+    const monthly = parseFloat(document.getElementById('family-monthly').value);
+    const home = document.getElementById('family-home').value;
+    const dest = document.getElementById('country').value;
+    const tuitionUSD = parseFloat(document.getElementById('tuition').value);
+    const data = await safeFetch('http://localhost:8000/api/family-payment', null);
+    if (data) {
+      const res = await fetch('http://localhost:8000/api/family-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ home_country: home, destination_country: dest, monthly_contribution_home: monthly, tuition_annual_usd: tuitionUSD })
+      });
+      const paymentData = await res.json();
+      const resultDiv = document.getElementById('family-result');
+      resultDiv.classList.remove('hidden');
+      resultDiv.innerHTML = `
+        <p>Monthly contribution in destination currency: <strong>${formatCurrency(paymentData.monthly_contribution_dest_currency, dest)}</strong></p>
+        <p>Annual tuition in destination currency: <strong>${formatCurrency(paymentData.annual_tuition_dest, dest)}</strong></p>
+        <p>Coverage: <strong>${paymentData.coverage_percent}%</strong></p>
+        <p class="text-red-400">Shortfall: <strong>${formatCurrency(paymentData.shortfall_dest, dest)}</strong></p>`;
+    }
+  });
+
+  // Blockchain save
+  document.getElementById('save-blockchain-btn').addEventListener('click', async () => {
+    const plan = { total: document.getElementById('total-cost').innerText };
+    const data = await safeFetch('http://localhost:8000/api/save-plan-immutable', null);
+    if (data) {
+      document.getElementById('blockchain-result').innerHTML = `Immutable hash: ${data.hash.substring(0,10)}... <a href="${data.explorer_url}" target="_blank" class="text-blue-300">View</a>`;
+    }
+  });
+
+  // Affordability badge (call at startup and on country change)
+  async function updateAffordabilityBadge(country) {
+    const data = await safeFetch(`http://localhost:8000/api/affordability-score?country=${country}`);
+    const badge = document.getElementById('affordability-badge');
+    if (data) {
+      badge.textContent = `Score: ${data.score}`;
+      badge.classList.remove('hidden');
+      const score = data.score;
+      if (score >= 80) badge.className = 'afford-badge bg-green-400/20 text-green-400';
+      else if (score >= 60) badge.className = 'afford-badge bg-yellow-400/20 text-yellow-400';
+      else badge.className = 'afford-badge bg-red-400/20 text-red-400';
+    }
+  }
+
+  // Main Form Submit
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results-container');
+    const btn = document.getElementById('submit-btn');
+    loading.classList.remove('hidden');
+    results.classList.add('hidden');
+    btn.disabled = true;
+
+    DESTINATION_COUNTRY = document.getElementById('country').value;
+    updateAffordabilityBadge(DESTINATION_COUNTRY);
+
+    const payload = {
+      country: DESTINATION_COUNTRY,
+      degree: document.getElementById('degree').value,
+      university: document.getElementById('university').value,
+      specialization: document.getElementById('specialization').value,
+      annual_tuition: parseFloat(document.getElementById('tuition').value),
+      living_preference: document.getElementById('living').value,
+      savings: parseFloat(document.getElementById('savings').value)
+    };
+
+    try {
+      const res = await fetch('http://localhost:8000/api/plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Plan API failed');
+      const data = await res.json();
+
+      document.getElementById('total-cost').innerHTML = formatDual(data.total_cost);
+      document.getElementById('loan-needed').innerHTML = formatDual(data.loan_needed);
+      updateRiskCard(data.roi.risk_level);
+      renderYearlyChart(data.yearly_breakdown);
+      renderLoanTable(data.loan_scenarios);
+      renderScholarships(data.scholarship_matches);
+      updateGauge(data.roi.debt_to_income_ratio);
+      document.getElementById('avg-salary').innerHTML = formatDual(data.roi.average_starting_salary);
+
+      // Load all supplementary data now that we have a plan
+      await loadAllSupplementaryData();
+
+      results.classList.remove('hidden');
+    } catch (err) {
+      console.error('Plan fetch failed:', err);
+      alert('Cannot reach backend. Is it running on localhost:8000?');
+    } finally {
+      loading.classList.add('hidden');
+      btn.disabled = false;
+    }
+  });
+
+  // Change country updates badge
+  document.getElementById('country').addEventListener('change', (e) => {
+    updateAffordabilityBadge(e.target.value);
+  });
+
+
+    // Booking modal logic
+// ---------- Booking with Payment Flow ----------
+const bookingModal = document.getElementById('booking-modal');
+const closeBtn = document.getElementById('close-modal');
+document.getElementById('open-booking-btn').addEventListener('click', () => {
+  // Reset to step 1
+  document.getElementById('booking-step-1').style.display = 'block';
+  document.getElementById('booking-step-2').style.display = 'none';
+  document.getElementById('booking-step-3').style.display = 'none';
+  document.getElementById('booking-step-4').style.display = 'none';
+  document.getElementById('booking-modal-title').textContent = '📅 Book a Counselling Session';
+  bookingModal.style.display = 'flex';
+});
+closeBtn.addEventListener('click', () => bookingModal.style.display = 'none');
+window.addEventListener('click', (e) => { if (e.target === bookingModal) bookingModal.style.display = 'none'; });
+
+// Step 1 form submission -> move to payment step
+document.getElementById('booking-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  document.getElementById('booking-step-1').style.display = 'none';
+  document.getElementById('booking-step-2').style.display = 'block';
+  document.getElementById('booking-modal-title').textContent = '💳 Payment';
+});
+
+// Back button from payment to booking
+document.getElementById('back-to-booking').addEventListener('click', () => {
+  document.getElementById('booking-step-2').style.display = 'none';
+  document.getElementById('booking-step-1').style.display = 'block';
+  document.getElementById('booking-modal-title').textContent = '📅 Book a Counselling Session';
+});
+
+// Payment form submission -> simulate payment + book
+document.getElementById('payment-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  // Show processing
+  document.getElementById('booking-step-2').style.display = 'none';
+  document.getElementById('booking-step-3').style.display = 'block';
+
+  // Simulate payment delay
+  await new Promise(r => setTimeout(r, 1500));
+
+  // Gather booking details (they are still in the DOM)
+  const bookingData = {
+    fullname: document.getElementById('booking-name').value,
+    email: document.getElementById('booking-email').value,
+    date: document.getElementById('booking-date').value,
+    time: document.getElementById('booking-time').value,
+    message: document.getElementById('booking-message').value
+  };
+
+  // Call backend booking endpoint
+  try {
+    const res = await fetch('http://localhost:8000/api/book-counselling', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bookingData)
+    });
+    const result = await res.json();
+    document.getElementById('booking-step-3').style.display = 'none';
+    document.getElementById('booking-step-4').style.display = 'block';
+    document.getElementById('booking-confirmation-message').textContent = result.message || 'Session booked successfully!';
+    // Clear forms after a delay or keep – for demo, leave as is
+    setTimeout(() => {
+      bookingModal.style.display = 'none';
+      // Reset all fields if needed
+      document.getElementById('booking-form').reset();
+      document.getElementById('payment-form').reset();
+    }, 3000);
+  } catch (err) {
+    document.getElementById('booking-step-3').style.display = 'none';
+    alert('Payment succeeded but booking failed. Please try again.');
+    console.error(err);
+    // Go back to details
+    document.getElementById('booking-step-1').style.display = 'block';
+  }
+});
+
+    // AI Chat widget
+    const chatBubble = document.getElementById('chat-bubble');
+    const chatWindow = document.getElementById('chat-window');
+    chatBubble.addEventListener('click', () => {
+      chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+    });
+    document.getElementById('chat-send').addEventListener('click', async () => {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      appendMessage('You', msg);
+      input.value = '';
+      const res = await fetch('http://localhost:8000/api/ai-advisor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: msg })
+      });
+      const data = await res.json();
+      appendMessage('Advisor', data.reply);
+    });
+    function appendMessage(sender, text) {
+      const msgs = document.getElementById('chat-messages');
+      msgs.innerHTML += `<div class="mb-2"><strong>${sender}:</strong> ${text}</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    // Initial setup
+   resetGauge();
+  updateAffordabilityBadge('US');
+</script>
+</body>
+</html>

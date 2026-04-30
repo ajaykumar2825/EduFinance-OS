@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduFinance OS · Parent Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',sans-serif; min-height:100vh; background: linear-gradient(to bottom, #000 0%, #000 30%, #0a1628 70%, #0d1f3c 100%); background-attachment:fixed; color:white; }
+    .glass-panel { background:rgba(255,255,255,0.08); backdrop-filter:blur(15px); border:1px solid rgba(255,255,255,0.2); border-radius:20px; box-shadow:0 20px 40px rgba(0,0,0,0.4); }
+    .glass-header { background:rgba(255,255,255,0.06); backdrop-filter:blur(15px); border-bottom:1px solid rgba(255,255,255,0.1); }
+    .glass-input { background:rgba(255,255,255,0.12)!important; border:1px solid rgba(255,255,255,0.25)!important; color:white!important; }
+    label { color:#cbd5e1!important; }
+  </style>
+</head>
+<body>
+  <header class="glass-header sticky top-0 z-50 text-white py-4 px-6 flex justify-between items-center">
+    <div><h1 class="text-3xl font-bold">EduFinance OS</h1><p class="text-blue-200 text-sm">Parent Dashboard</p></div>
+    <a href="dashboard.html" class="text-white/80 hover:text-white underline">Student View</a>
+  </header>
+  <main class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="glass-panel p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">View Your Child's Plan</h2>
+      <form id="parent-form">
+        <div><label>Child's Email</label><input type="email" id="child-email" class="glass-input w-full rounded-lg px-3 py-2" required></div>
+        <button type="submit" class="mt-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2.5 px-6 rounded-lg">Load Plan</button>
+      </form>
+    </div>
+    <div id="parent-result" class="glass-panel p-5 hidden">
+      <h3 id="child-name" class="text-xl font-bold"></h3>
+      <div class="grid grid-cols-2 gap-4 mt-4 text-lg">
+        <div><span class="text-gray-300">Total Cost:</span> <span id="p-total-cost"></span></div>
+        <div><span class="text-gray-300">Funded Amount:</span> <span id="p-funded"></span></div>
+        <div><span class="text-gray-300">Gap:</span> <span id="p-gap" class="text-red-400"></span></div>
+        <div><span class="text-gray-300">Suggested Contribution:</span> <span id="p-plan"></span></div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const HOME = localStorage.getItem('homeCountry')||'US';
+    const EX_RATES = { US:1, UK:0.79, CA:1.37, AU:1.53, DE:0.93, IN:83.5 };
+    const CC = { US:'USD', UK:'GBP', CA:'CAD', AU:'AUD', DE:'EUR' };
+    function formatCurr(usd, country){ return new Intl.NumberFormat('en-US',{style:'currency',currency:CC[country]}).format(usd*(EX_RATES[country]||1)); }
+    document.getElementById('parent-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const email = document.getElementById('child-email').value;
+      const res = await fetch(`http://localhost:8000/api/parent-view/${email}`);
+      const data = await res.json();
+      const dest = 'US'; // assume child's country
+      document.getElementById('child-name').textContent = `Plan for ${data.child}`;
+      document.getElementById('p-total-cost').textContent = formatCurr(data.total_cost, dest);
+      document.getElementById('p-funded').textContent = formatCurr(data.funded_amount, dest);
+      document.getElementById('p-gap').textContent = formatCurr(data.gap, dest);
+      document.getElementById('p-plan').textContent = data.plan;
+      document.getElementById('parent-result').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
