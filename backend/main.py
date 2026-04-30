@@ -8,7 +8,7 @@ from typing import List, Optional
 from pydantic import BaseModel
 
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["https://edufinance-os.netlify.app"], allow_methods=["*"], allow_headers=["*"])
 
 # ---------- Models ----------
 class StudentProfile(BaseModel):
@@ -342,3 +342,7 @@ async def book_counselling(data: dict):
         "status": "success",
         "message": f"Counselling session booked for {data.get('fullname')} on {data.get('date')} at {data.get('time')}."
     }
+
+@app.get("/")
+def root():
+    return {"message": "EduFinance OS API is live"}
